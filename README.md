@@ -2,6 +2,10 @@
 
 A Rust CLI tool to load test a NATS.io server with configurable target host, ports, number of test runs, concurrency, payload size, and messaging mode.
 
+## How It Works
+
+![Animated diagram showing how nats-loadtest executes load tests against a NATS.io server](docs/how-it-works.svg)
+
 ## Build
 
 ```bash

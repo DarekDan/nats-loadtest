@@ -1,0 +1,324 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="Animated diagram showing how nats-loadtest executes load tests against a NATS.io server">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117"/>
+      <stop offset="100%" stop-color="#161b22"/>
+    </linearGradient>
+    <linearGradient id="card-cli" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1f2937"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="card-nats" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0f2d3a"/>
+      <stop offset="100%" stop-color="#0b1f29"/>
+    </linearGradient>
+    <linearGradient id="card-metrics" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e1b2e"/>
+      <stop offset="100%" stop-color="#14111f"/>
+    </linearGradient>
+    <linearGradient id="progress-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#22c55e"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <filter id="glow-cyan" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glow-green" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="glow-amber" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa"/>
+    </marker>
+    <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+    <style>
+      .title { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-size: 20px; font-weight: 700; fill: #f3f4f6; }
+      .subtitle { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-size: 12.5px; fill: #9ca3af; }
+      .card-title { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-size: 14px; font-weight: 700; fill: #f9fafb; }
+      .label { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; font-size: 11px; fill: #cbd5e1; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; fill: #93c5fd; }
+      .mono-sm { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; fill: #94a3b8; }
+      .badge { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 9.5px; font-weight: 600; }
+    </style>
+
+    <!-- Reusable motion paths -->
+    <path id="path-pub-1" d="M 275 180 C 315 180, 325 180, 378 180"/>
+    <path id="path-pub-2" d="M 275 232 C 315 232, 325 220, 378 214"/>
+    <path id="path-sub-1" d="M 378 194 C 325 194, 315 194, 275 194"/>
+    <path id="path-sub-2" d="M 378 228 C 325 234, 315 246, 275 246"/>
+    <path id="path-health" d="M 265 112 C 315 80, 355 80, 405 112"/>
+    <path id="path-health-ret" d="M 405 120 C 355 96, 315 96, 265 120"/>
+    <path id="path-metrics" d="M 594 212 C 635 212, 645 212, 686 212"/>
+  </defs>
+
+  <!-- Background -->
+  <rect width="960" height="440" rx="14" fill="url(#bg)" stroke="#30363d" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="32" y="38" class="title">How nats-loadtest Works</text>
+  <text x="32" y="58" class="subtitle">Concurrent workers publish stamped payloads through NATS.io, measure delivery latency, and aggregate run summaries</text>
+
+  <!-- Header step pills -->
+  <g transform="translate(650, 22)">
+    <rect x="0" y="0" width="76" height="22" rx="11" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+    <text x="38" y="14.5" text-anchor="middle" class="badge" fill="#38bdf8">1. Connect</text>
+    <rect x="86" y="0" width="76" height="22" rx="11" fill="#1e293b" stroke="#22c55e" stroke-width="1"/>
+    <text x="124" y="14.5" text-anchor="middle" class="badge" fill="#22c55e">2. Run ×N</text>
+    <rect x="172" y="0" width="106" height="22" rx="11" fill="#1e293b" stroke="#a78bfa" stroke-width="1"/>
+    <text x="225" y="14.5" text-anchor="middle" class="badge" fill="#a78bfa">3. Summary</text>
+  </g>
+
+  <!-- CARD 1: nats-loadtest CLI -->
+  <g transform="translate(32, 92)">
+    <rect width="248" height="252" rx="12" fill="url(#card-cli)" stroke="#374151" stroke-width="1.5"/>
+    <rect x="0" y="0" width="248" height="36" rx="12" fill="#111827"/>
+    <rect x="0" y="24" width="248" height="12" fill="#111827"/>
+    <circle cx="20" cy="18" r="5" fill="#38bdf8"/>
+    <text x="34" y="22.5" class="card-title">nats-loadtest CLI</text>
+    <text x="234" y="22" text-anchor="end" class="badge" fill="#64748b">tokio</text>
+
+    <!-- Args bar -->
+    <rect x="14" y="48" width="220" height="24" rx="6" fill="#0b1220" stroke="#1e293b" stroke-width="1"/>
+    <text x="124" y="63.5" text-anchor="middle" class="mono">-s host -p 4222 -n N -m M -c W</text>
+
+    <!-- Worker 0 -->
+    <g transform="translate(14, 84)">
+      <rect width="220" height="44" rx="8" fill="#162032" stroke="#2563eb" stroke-width="1" stroke-opacity="0.7"/>
+      <text x="10" y="17" class="label" font-weight="600">Worker w0</text>
+      <text x="210" y="17" text-anchor="end" class="mono-sm">{subject}.r{run}.w0</text>
+      <rect x="10" y="24" width="84" height="13" rx="3" fill="#0c4a6e"/>
+      <text x="52" y="33.5" text-anchor="middle" class="badge" fill="#7dd3fc">PUB + 8B ts</text>
+      <rect x="102" y="24" width="108" height="13" rx="3" fill="#064e3b"/>
+      <text x="156" y="33.5" text-anchor="middle" class="badge" fill="#6ee7b7">SUB → measure Δt</text>
+    </g>
+
+    <!-- Worker 1 -->
+    <g transform="translate(14, 136)">
+      <rect width="220" height="44" rx="8" fill="#162032" stroke="#2563eb" stroke-width="1" stroke-opacity="0.7"/>
+      <text x="10" y="17" class="label" font-weight="600">Worker w1</text>
+      <text x="210" y="17" text-anchor="end" class="mono-sm">{subject}.r{run}.w1</text>
+      <rect x="10" y="24" width="84" height="13" rx="3" fill="#0c4a6e"/>
+      <text x="52" y="33.5" text-anchor="middle" class="badge" fill="#7dd3fc">PUB + 8B ts</text>
+      <rect x="102" y="24" width="108" height="13" rx="3" fill="#064e3b"/>
+      <text x="156" y="33.5" text-anchor="middle" class="badge" fill="#6ee7b7">SUB → measure Δt</text>
+    </g>
+
+    <!-- Worker ellipsis + payload layout -->
+    <text x="124" y="198" text-anchor="middle" class="mono-sm">⋮  up to --concurrency workers  ⋮</text>
+
+    <rect x="14" y="208" width="220" height="32" rx="6" fill="#0b1220" stroke="#334155" stroke-dasharray="3 3"/>
+    <text x="124" y="222" text-anchor="middle" class="mono-sm" fill="#e2e8f0">Message Payload Layout</text>
+    <rect x="24" y="226" width="70" height="10" rx="2" fill="#38bdf8" opacity="0.85"/>
+    <text x="59" y="234" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#0b1220" font-weight="700">timestamp (8B)</text>
+    <rect x="97" y="226" width="127" height="10" rx="2" fill="#334155"/>
+    <text x="160" y="234" text-anchor="middle" font-family="monospace" font-size="7.5" fill="#cbd5e1">payload (--payload-size)</text>
+  </g>
+
+  <!-- CARD 2: NATS.io Server -->
+  <g transform="translate(382, 92)">
+    <rect width="212" height="252" rx="12" fill="url(#card-nats)" stroke="#0891b2" stroke-width="1.8">
+      <animate attributeName="stroke-opacity" values="0.65;1;0.65" dur="2.4s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="0" y="0" width="212" height="36" rx="12" fill="#082431"/>
+    <rect x="0" y="24" width="212" height="12" fill="#082431"/>
+    <circle cx="20" cy="18" r="5" fill="#22c55e">
+      <animate attributeName="opacity" values="0.4;1;0.4" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+    <text x="34" y="22.5" class="card-title">NATS.io Server</text>
+
+    <!-- Monitor port badge -->
+    <rect x="16" y="48" width="180" height="34" rx="8" fill="#1e1b33" stroke="#a78bfa" stroke-width="1" stroke-dasharray="4 2"/>
+    <text x="26" y="63" class="badge" fill="#c4b5fd">HTTP Monitor :8222</text>
+    <text x="26" y="75" class="mono-sm">GET /healthz  (--check-monitor)</text>
+
+    <!-- Core Broker Router -->
+    <rect x="16" y="96" width="180" height="106" rx="10" fill="#0a202c" stroke="#06b6d4" stroke-width="1"/>
+    <text x="106" y="114" text-anchor="middle" class="badge" fill="#67e8f9">CLIENT PORT :4222 (TLS opt.)</text>
+
+    <!-- Pulsing router rings -->
+    <circle cx="106" cy="152" r="24" fill="none" stroke="#22d3ee" stroke-width="1.5" opacity="0.25">
+      <animate attributeName="r" values="18;36;18" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.7;0.05;0.7" dur="2.2s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="106" cy="152" r="18" fill="#0e7490" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="106" y="150" text-anchor="middle" class="badge" fill="#f0f9ff">PUB</text>
+    <text x="106" y="160" text-anchor="middle" class="badge" fill="#bae6fd">SUB</text>
+
+    <!-- Flush sync note -->
+    <rect x="16" y="212" width="180" height="28" rx="6" fill="#08202c" stroke="#155e75" stroke-width="1"/>
+    <text x="106" y="229.5" text-anchor="middle" class="mono-sm" fill="#a5f3fc">flush() syncs subs before burst</text>
+  </g>
+
+  <!-- CARD 3: Metrics & Summary -->
+  <g transform="translate(692, 92)">
+    <rect width="236" height="252" rx="12" fill="url(#card-metrics)" stroke="#6d28d9" stroke-width="1.5"/>
+    <rect x="0" y="0" width="236" height="36" rx="12" fill="#171226"/>
+    <rect x="0" y="24" width="236" height="12" fill="#171226"/>
+    <circle cx="20" cy="18" r="5" fill="#f59e0b"/>
+    <text x="34" y="22.5" class="card-title">Metrics &amp; Summary</text>
+
+    <!-- Latency percentiles animated bars -->
+    <text x="16" y="56" class="label" font-weight="600">Latency Percentiles (per run)</text>
+    <g transform="translate(16, 66)">
+      <line x1="0" y1="78" x2="204" y2="78" stroke="#334155" stroke-width="1"/>
+      <!-- min -->
+      <rect x="6" y="64" width="24" height="14" rx="3" fill="#22c55e">
+        <animate attributeName="height" values="12;16;12" dur="2.6s" repeatCount="indefinite"/>
+        <animate attributeName="y" values="66;62;66" dur="2.6s" repeatCount="indefinite"/>
+      </rect>
+      <text x="18" y="90" text-anchor="middle" class="mono-sm">min</text>
+      <!-- avg -->
+      <rect x="40" y="50" width="24" height="28" rx="3" fill="#38bdf8">
+        <animate attributeName="height" values="24;32;24" dur="2.2s" repeatCount="indefinite"/>
+        <animate attributeName="y" values="54;46;54" dur="2.2s" repeatCount="indefinite"/>
+      </rect>
+      <text x="52" y="90" text-anchor="middle" class="mono-sm">avg</text>
+      <!-- p50 -->
+      <rect x="74" y="44" width="24" height="34" rx="3" fill="#60a5fa">
+        <animate attributeName="height" values="30;38;30" dur="2.5s" repeatCount="indefinite"/>
+        <animate attributeName="y" values="48;40;48" dur="2.5s" repeatCount="indefinite"/>
+      </rect>
+      <text x="86" y="90" text-anchor="middle" class="mono-sm">p50</text>
+      <!-- p95 -->
+      <rect x="108" y="28" width="24" height="50" rx="3" fill="#a78bfa">
+        <animate attributeName="height" values="44;54;44" dur="2.1s" repeatCount="indefinite"/>
+        <animate attributeName="y" values="34;24;34" dur="2.1s" repeatCount="indefinite"/>
+      </rect>
+      <text x="120" y="90" text-anchor="middle" class="mono-sm">p95</text>
+      <!-- p99 -->
+      <rect x="142" y="18" width="24" height="60" rx="3" fill="#f59e0b">
+        <animate attributeName="height" values="52;64;52" dur="2.4s" repeatCount="indefinite"/>
+        <animate attributeName="y" values="26;14;26" dur="2.4s" repeatCount="indefinite"/>
+      </rect>
+      <text x="154" y="90" text-anchor="middle" class="mono-sm">p99</text>
+      <!-- max -->
+      <rect x="176" y="8" width="24" height="70" rx="3" fill="#fb7185">
+        <animate attributeName="height" values="62;72;62" dur="2.8s" repeatCount="indefinite"/>
+        <animate attributeName="y" values="16;6;16" dur="2.8s" repeatCount="indefinite"/>
+      </rect>
+      <text x="188" y="90" text-anchor="middle" class="mono-sm">max</text>
+    </g>
+
+    <!-- Summary box -->
+    <rect x="14" y="168" width="208" height="70" rx="8" fill="#0d0a1a" stroke="#4c1d95" stroke-width="1"/>
+    <text x="24" y="185" class="badge" fill="#c4b5fd">=== Summary (N runs) ===</text>
+    <text x="24" y="200" class="mono-sm" fill="#e2e8f0">Messages   : sent, recv, errors</text>
+    <text x="24" y="214" class="mono-sm" fill="#6ee7b7">Throughput : msg/s &amp; MiB/s</text>
+    <text x="24" y="228" class="mono-sm" fill="#fcd34d">Latency    : avg, max (--silent keeps)</text>
+  </g>
+
+  <!-- CONNECTOR LINES -->
+  <!-- Optional /healthz probe -->
+  <path d="M 265 112 C 315 80, 355 80, 405 112" fill="none" stroke="#a78bfa" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#arrow-purple)"/>
+  <text x="331" y="79" text-anchor="middle" class="badge" fill="#c4b5fd">/healthz (opt.)</text>
+
+  <!-- Pub/Sub lines Worker 0 -->
+  <line x1="275" y1="180" x2="376" y2="180" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+  <line x1="378" y1="194" x2="278" y2="194" stroke="#22c55e" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+
+  <!-- Pub/Sub lines Worker 1 -->
+  <line x1="275" y1="232" x2="376" y2="215" stroke="#38bdf8" stroke-width="1.6" marker-end="url(#arrow-cyan)"/>
+  <line x1="378" y1="228" x2="278" y2="245" stroke="#22c55e" stroke-width="1.6" marker-end="url(#arrow-green)"/>
+
+  <!-- Arrow labels between CLI & NATS -->
+  <text x="330" y="170" text-anchor="middle" class="badge" fill="#38bdf8">publish</text>
+  <text x="330" y="264" text-anchor="middle" class="badge" fill="#22c55e">deliver / reply</text>
+
+  <!-- Metrics feed arrow -->
+  <line x1="594" y1="212" x2="684" y2="212" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-amber)"/>
+  <text x="642" y="201" text-anchor="middle" class="badge" fill="#fbbf24">Δt samples</text>
+  <text x="642" y="229" text-anchor="middle" class="mono-sm">bytes &amp; errors</text>
+
+  <!-- ANIMATED PACKETS -->
+  <!-- /healthz probe dot -->
+  <circle r="3.5" fill="#c4b5fd" opacity="0.9">
+    <animateMotion dur="3.6s" repeatCount="indefinite" path="M 265 112 C 315 80, 355 80, 405 112"/>
+    <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.45;0.5;1" dur="3.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle r="3.5" fill="#22c55e" opacity="0.9">
+    <animateMotion dur="3.6s" begin="1.8s" repeatCount="indefinite" path="M 405 120 C 355 96, 315 96, 265 120"/>
+    <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.45;0.5;1" dur="3.6s" begin="1.8s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Publish packets (cyan) -->
+  <circle r="4" fill="#38bdf8" filter="url(#glow-cyan)">
+    <animateMotion dur="1.4s" repeatCount="indefinite" path="M 275 180 L 378 180"/>
+  </circle>
+  <circle r="4" fill="#38bdf8" filter="url(#glow-cyan)">
+    <animateMotion dur="1.4s" begin="0.7s" repeatCount="indefinite" path="M 275 180 L 378 180"/>
+  </circle>
+  <circle r="4" fill="#38bdf8" filter="url(#glow-cyan)">
+    <animateMotion dur="1.7s" begin="0.3s" repeatCount="indefinite" path="M 275 232 L 378 214"/>
+  </circle>
+  <circle r="4" fill="#38bdf8" filter="url(#glow-cyan)">
+    <animateMotion dur="1.7s" begin="1.15s" repeatCount="indefinite" path="M 275 232 L 378 214"/>
+  </circle>
+
+  <!-- Deliver / Reply packets (green) -->
+  <circle r="4" fill="#22c55e" filter="url(#glow-green)">
+    <animateMotion dur="1.4s" begin="0.35s" repeatCount="indefinite" path="M 378 194 L 275 194"/>
+  </circle>
+  <circle r="4" fill="#22c55e" filter="url(#glow-green)">
+    <animateMotion dur="1.4s" begin="1.05s" repeatCount="indefinite" path="M 378 194 L 275 194"/>
+  </circle>
+  <circle r="4" fill="#22c55e" filter="url(#glow-green)">
+    <animateMotion dur="1.7s" begin="0.8s" repeatCount="indefinite" path="M 378 228 L 275 246"/>
+  </circle>
+
+  <!-- Metrics sample packets (amber) -->
+  <circle r="4" fill="#f59e0b" filter="url(#glow-amber)">
+    <animateMotion dur="1.8s" begin="0.2s" repeatCount="indefinite" path="M 594 212 L 686 212"/>
+  </circle>
+  <circle r="4" fill="#f59e0b" filter="url(#glow-amber)">
+    <animateMotion dur="1.8s" begin="1.1s" repeatCount="indefinite" path="M 594 212 L 686 212"/>
+  </circle>
+
+  <!-- Bottom progress & modes bar -->
+  <g transform="translate(32, 366)">
+    <rect width="896" height="52" rx="10" fill="#0b1220" stroke="#1e293b" stroke-width="1"/>
+    <!-- Modes legend -->
+    <text x="16" y="21" class="badge" fill="#e2e8f0">MODES:</text>
+    <rect x="68" y="10" width="76" height="17" rx="4" fill="#0c4a6e"/>
+    <text x="106" y="21.5" text-anchor="middle" class="badge" fill="#7dd3fc">pub-sub</text>
+    <text x="150" y="21.5" class="mono-sm">end-to-end Δt</text>
+
+    <rect x="242" y="10" width="84" height="17" rx="4" fill="#064e3b"/>
+    <text x="284" y="21.5" text-anchor="middle" class="badge" fill="#6ee7b7">req-reply</text>
+    <text x="332" y="21.5" class="mono-sm">round-trip RTT</text>
+
+    <rect x="424" y="10" width="78" height="17" rx="4" fill="#451a03"/>
+    <text x="463" y="21.5" text-anchor="middle" class="badge" fill="#fcd34d">pub-only</text>
+    <text x="508" y="21.5" class="mono-sm">raw publish rate</text>
+
+    <text x="880" y="21.5" text-anchor="end" class="mono-sm" fill="#94a3b8">repeats for --tests N runs → prints summary</text>
+
+    <!-- Animated run progress bar -->
+    <rect x="16" y="34" width="864" height="8" rx="4" fill="#1e293b"/>
+    <rect x="16" y="34" width="0" height="8" rx="4" fill="url(#progress-grad)">
+      <animate attributeName="width" values="0;864;864;0" keyTimes="0;0.82;0.96;1" dur="6s" repeatCount="indefinite"/>
+    </rect>
+  </g>
+</svg>
