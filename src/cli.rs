@@ -84,6 +84,10 @@ pub struct Args {
     /// Probe the NATS monitoring port (/healthz) before starting tests
     #[arg(long, default_value_t = false)]
     pub check_monitor: bool,
+
+    /// Suppress console output during test execution (still prints the final summary)
+    #[arg(long, default_value_t = false)]
+    pub silent: bool,
 }
 
 fn parse_positive_usize(s: &str) -> Result<usize, String> {
@@ -191,5 +195,14 @@ mod tests {
         let args = Args::parse_from(["nats-loadtest", "-s", "::1", "-p", "4222"]);
         assert_eq!(args.nats_url(), "nats://[::1]:4222");
         assert_eq!(args.monitor_host(), "[::1]");
+    }
+
+    #[test]
+    fn silent_flag_defaults_false_and_enables() {
+        let default_args = Args::parse_from(["nats-loadtest"]);
+        assert!(!default_args.silent);
+
+        let silent_args = Args::parse_from(["nats-loadtest", "--silent"]);
+        assert!(silent_args.silent);
     }
 }

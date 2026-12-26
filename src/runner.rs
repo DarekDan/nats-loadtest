@@ -36,11 +36,15 @@ pub async fn check_monitor_health(host: &str, monitor_port: u16) -> Result<Strin
 
 pub async fn run_all_tests(args: &Args) -> Result<Vec<TestResult>> {
     let url = args.nats_url();
-    println!("Connecting to NATS server at {url} ...");
+    if !args.silent {
+        println!("Connecting to NATS server at {url} ...");
+    }
     let client = async_nats::connect(&url)
         .await
         .with_context(|| format!("failed to connect to NATS server at {url}"))?;
-    println!("Connected.\n");
+    if !args.silent {
+        println!("Connected.\n");
+    }
 
     let mut results = Vec::with_capacity(args.tests);
     for run_index in 1..=args.tests {
@@ -49,7 +53,9 @@ pub async fn run_all_tests(args: &Args) -> Result<Vec<TestResult>> {
             TestMode::ReqReply => run_req_reply(&client, args, run_index).await?,
             TestMode::PubOnly => run_pub_only(&client, args, run_index).await?,
         };
-        result.print_line();
+        if !args.silent {
+            result.print_line();
+        }
         results.push(result);
     }
 

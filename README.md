@@ -32,6 +32,7 @@ cargo run --release
 | `--timeout-secs <SECS>` | `30` | Timeout waiting for messages per test run |
 | `--tls` | `false` | Use `tls://` when constructing the URL from host and port |
 | `--check-monitor` | `false` | Probe `/healthz` on the monitoring port before running tests |
+| `--silent` | `false` | Suppress per-run and status console output (still prints the final summary) |
 
 ### Examples
 
